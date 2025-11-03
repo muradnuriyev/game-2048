@@ -1,46 +1,147 @@
-# Getting Started with Create React App
+# 2048 — React + TypeScript (Vite + Electron)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A clean, fast implementation of the classic 2048 puzzle written with React 18 and TypeScript, built with Vite for the web and bundled as a desktop app with Electron.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- Smooth play with keyboard (arrows/WASD), on‑screen controls, and touch swipes
+- Persistent best score via `localStorage`
+- Framework‑agnostic game logic in `src/logic/game.ts`
+- Lightweight state management using a custom React hook (`useGame`)
+- Path aliases for clean imports (`@/`, `@components`, `@hooks`, `@logic`)
+- Desktop packaging via `electron-builder` (Windows config included)
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- React 18 + TypeScript 5
+- Vite 5 (dev server and web build)
+- Electron (main + preload) with `electron-builder`
+- Utilities: `concurrently`, `wait-on`
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Quick Start
 
-### `npm test`
+Prerequisites: Node.js 18+ and npm.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm install
 
-### `npm run build`
+# Web dev server only (Vite)
+npm run dev:renderer
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+# Full desktop dev (Vite + Electron)
+npm run dev
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Open the Electron app window (desktop dev) or navigate to the Vite URL shown in the terminal (default `http://localhost:5173/`).
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Build & Package
 
-### `npm run eject`
+Web (static) build to `dist/`:
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+```bash
+npm run build:renderer
+```
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Electron build (compile main/preload to `dist-electron/`):
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+```bash
+npm run build:electron
+```
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+Full build (web + electron):
 
-## Learn More
+```bash
+npm run build
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Desktop packaging with `electron-builder` (artifacts in `release/`):
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```bash
+# Unpacked directory
+npm run pack
+
+# Installers (NSIS on Windows by default)
+npm run make
+```
+
+Note: Production Vite builds use a relative `base` (`'./'`) so the web build can be opened from file:// or hosted under a sub‑path (e.g., GitHub Pages).
+
+## Scripts Reference
+
+- `dev:renderer` — Start Vite dev server (web only)
+- `dev:electron` — Start Electron after Vite is ready
+- `dev` — Run both (desktop development)
+- `build:renderer` — Type‑check and bundle the web app
+- `build:electron` — Compile Electron main/preload
+- `build` — Build web + Electron
+- `pack` — Build and create unpacked desktop app in `release/`
+- `make` — Build and create platform installers in `release/`
+
+## Project Structure
+
+```
+game-2048/
+├─ src/
+│  ├─ components/
+│  │  ├─ Board.tsx         # Grid renderer
+│  │  └─ Tile.tsx          # Cell component
+│  ├─ hooks/
+│  │  └─ useGame.ts        # Game state + input handling
+│  ├─ logic/
+│  │  └─ game.ts           # Pure 2048 rules & helpers
+│  ├─ App.tsx              # UI composition
+│  ├─ main.tsx             # App entry (Vite)
+│  └─ styles.css           # Styles
+├─ electron/
+│  ├─ main.ts              # Electron main process
+│  ├─ preload.ts           # Context‑isolated preload
+│  └─ boot.js              # Dev bootstrapper
+├─ public/                 # Manifest, icons, favicon
+├─ vite.config.mts         # Vite + path aliases
+├─ tsconfig.json           # TS config + path maps
+└─ package.json
+```
+
+## How It Works
+
+- Logic: `src/logic/game.ts` implements board creation, moves, merges, win/over checks and score updates with pure functions (`initialState`, `move`, `canMove`).
+- State: `src/hooks/useGame.ts` wraps the logic, keyboard/touch input, and persists the best score.
+- UI: `Board` and `Tile` render a responsive grid; `App` wires controls and overlays.
+
+### ML / Automation Helpers
+
+For experimentation or agents, `src/logic/game.ts` also exposes:
+
+```ts
+import { getObservation, applyAction } from '@logic/game'
+
+const obs = getObservation(state)             // number[] board snapshot
+const next = applyAction(state, 'left')       // pure transition to next GameState
+```
+
+These functions operate on plain `GameState` objects and do not depend on React.
+
+## Controls & Rules
+
+- Controls: Arrow keys / WASD, on‑screen buttons, touch swipes (mobile)
+- Goal: Combine tiles to reach 2048; each move slides and merges equal tiles.
+- Game ends when no moves remain.
+
+## Configuration
+
+- Board size: update the `useGame(4)` call in `src/App.tsx` to change the grid (e.g., 5 for 5×5).
+- Assets base path: configured in `vite.config.mts` to be relative in production (`base: './'`).
+
+## Deployment
+
+- Web: run `npm run build:renderer` and host the `dist/` folder on any static host.
+- Desktop: run `npm run make` and distribute the installer from `release/`.
+
+## License
+
+No license specified. If you plan to share or publish, add a LICENSE file.
+
+## Acknowledgements
+
+- 2048 by Gabriele Cirulli — original game concept.
+
