@@ -1,23 +1,32 @@
 import type { Direction, GameState, MoveResult } from '@/types'
 
+// Pure game logic for 2048 (no UI/React code).
+// Exposes helpers to create state, perform moves, and query status.
+
+// Number of tiles to spawn on a fresh board
 const START_TILES = 2
 
+// Pick a random element from an array
 function randChoice<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]
 }
 
+// Naive deep clone suitable for simple POJOs used here
 function clone<T>(a: T): T {
   return JSON.parse(JSON.stringify(a))
 }
 
+/** Create a flat size x size board filled with zeros. 0 = empty. */
 export function createEmptyBoard(size: number): number[] {
   return Array(size * size).fill(0)
 }
 
+/** Convert row/col to flat array index */
 export function index(row: number, col: number, size: number): number {
   return row * size + col
 }
 
+// Place a 2 (90%) or 4 (10%) into a random empty cell. Returns true if placed.
 function spawnRandomTile(board: number[], size: number): boolean {
   const empties = board
     .map((v, i) => (v === 0 ? i : -1))
@@ -29,12 +38,14 @@ function spawnRandomTile(board: number[], size: number): boolean {
   return true
 }
 
+/** Create the initial game state with two tiles spawned. */
 export function initialState(size = 4, best = 0): GameState {
   const board = createEmptyBoard(size)
   for (let i = 0; i < START_TILES; i++) spawnRandomTile(board, size)
   return { board, score: 0, best, size, won: false, over: false }
 }
 
+/** Slide non-zeros left and merge adjacent equals once; returns new line and gained score. */
 function slideAndMerge(line: number[]): { newLine: number[]; gained: number } {
   const filtered = line.filter((v) => v !== 0)
   const result: number[] = []
@@ -56,6 +67,7 @@ function slideAndMerge(line: number[]): { newLine: number[]; gained: number } {
   return { newLine: result, gained }
 }
 
+/** Check if any move is possible: empty cell or adjacent equals. */
 export function canMove(board: number[], size: number): boolean {
   // есть пустые?
   if (board.some((v) => v === 0)) return true
@@ -75,6 +87,7 @@ export function canMove(board: number[], size: number): boolean {
   return false
 }
 
+/** Apply a move and spawn a tile if moved; updates score, best, win/over flags. */
 export function move(state: GameState, dir: Direction): MoveResult {
   if (state.over) return { state, moved: false }
 
@@ -84,6 +97,7 @@ export function move(state: GameState, dir: Direction): MoveResult {
   const { size } = s
   const newBoard = s.board.slice()
 
+  // Extract one row/column as a line in the movement direction
   const getLine = (k: number): number[] => {
     if (dir === 'left' || dir === 'right') {
       const row = Math.floor(k)
@@ -98,6 +112,7 @@ export function move(state: GameState, dir: Direction): MoveResult {
     }
   }
 
+  // Write the processed line back to the board respecting direction
   const putLine = (k: number, line: number[]) => {
     const l = (dir === 'left' || dir === 'up') ? line : line.slice().reverse()
     if (dir === 'left' || dir === 'right') {
@@ -133,10 +148,12 @@ export function move(state: GameState, dir: Direction): MoveResult {
 }
 
 /** Лёгкий API для будущего ML-агента */
+/** Return a copy of the board (observation vector). 0 = empty. */
 export function getObservation(state: GameState): number[] {
   return state.board.slice()
 }
 
+/** Functional wrapper to apply an action and return next state. */
 export function applyAction(state: GameState, dir: Direction): GameState {
   return move(state, dir).state
 }

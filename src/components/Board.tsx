@@ -1,14 +1,19 @@
 import React from 'react'
 import Tile from './Tile'
 
+// Square board that renders a grid of tiles using CSS Grid
+
 interface Props {
+  // Flat array of tile values (0 = empty)
   board: number[]
+  // Board size (NxN)
   size: number
   onTouchStart?: React.TouchEventHandler
   onTouchEnd?: React.TouchEventHandler
 }
 
 const Board: React.FC<Props> = ({ board, size, onTouchStart, onTouchEnd }) => {
+  // Configure grid template to match the current size
   const style: React.CSSProperties = {
     gridTemplateColumns: `repeat(${size}, 1fr)`,
     gridTemplateRows: `repeat(${size}, 1fr)`

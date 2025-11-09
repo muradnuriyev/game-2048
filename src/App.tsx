@@ -3,9 +3,12 @@ import Board from '@components/Board'
 import { useGame } from '@hooks/useGame'
 import type { Direction } from './types'
 
+// Main application component: wires the game hook to UI controls
+
 export default function App() {
   const { state, newGame, doMove, onTouchStart, onTouchEnd } = useGame(4)
 
+  // Helper to bind direction buttons
   const handleButton = (dir: Direction) => () => doMove(dir)
 
   return (
@@ -25,6 +28,7 @@ export default function App() {
         </div>
       </header>
 
+      {/* Game board */}
       <Board
         board={state.board}
         size={state.size}
@@ -44,6 +48,7 @@ export default function App() {
         <p className="hint">Use ← ↑ → ↓ or WASD. Tap/Swipe on mobile.</p>
       </div>
 
+      {/* End-game overlay */}
       {(state.over || state.won) && (
         <div className="overlay">
           <div className="modal">
@@ -54,6 +59,7 @@ export default function App() {
         </div>
       )}
 
+      {/* Developer info / simple agent API docs */}
       <footer className="footer">
         <details>
           <summary>API for agents (ML-ready)</summary>

@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
-// ⚠️ В prod base должен быть './', чтобы file:// нашёл /assets
+// Use './' base for production so Electron/file:// resolves assets correctly
 export default defineConfig(({ mode }) => ({
   base: mode === 'development' ? '/' : './',
   plugins: [react()],

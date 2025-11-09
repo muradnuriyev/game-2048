@@ -1,3 +1,5 @@
+/* Global styles for the 2048 UI */
+/* Design tokens / CSS variables */
 :root {
   --bg: #faf8ef;
   --board: #bbada0;
@@ -66,6 +68,7 @@ h1 {
 .board-wrap {
   margin: 16px 0 10px;
 }
+/* Board grid */
 .board {
   background: var(--board);
   padding: 10px;
@@ -75,6 +78,7 @@ h1 {
   width: 100%;
   aspect-ratio: 1 / 1;
 }
+/* Tile appearance */
 .tile {
   border-radius: 6px;
   font-weight: 800;
@@ -99,6 +103,7 @@ h1 {
 .tile-1024 { background: #edc53f; color: #f9f6f2; }
 .tile-2048 { background: #edc22e; color: #f9f6f2; }
 
+/* On-screen controls */
 .controls {
   text-align: center;
   margin-top: 6px;
@@ -123,6 +128,7 @@ h1 {
 
 .hint { opacity: .7; font-size: 12px; }
 
+/* End-game overlay */
 .overlay {
   position: fixed;
   inset: 0;
